@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Entity validation functions
+    function isValidCourse(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.code is string && data.code.size() <= 32 &&
+             data.title is string && data.title.size() <= 200;
+    }
+
+    function isValidStudent(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 150 &&
+             data.email is string && data.email.size() <= 150 &&
+             data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100 &&
+             data.riskCategory in ['High', 'Moderate', 'Low'];
+    }
+
+    function isValidRecommendation(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 250 &&
+             data.priority in ['Critical', 'High', 'Medium'] &&
+             data.status in ['Pending', 'In Progress', 'Completed'];
+    }
+
+    function isValidLivePoll(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.question is string && data.question.size() <= 300 &&
+             data.status in ['Active', 'Closed'];
+    }
+
+    function isValidExitTicket(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.studentName is string && data.studentName.size() <= 150 &&
+             data.sentiment in ['confident', 'neutral', 'struggling'] &&
+             data.message is string && data.message.size() <= 1000;
+    }
+
+    function isValidFlaggedReview(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.studentName is string && data.studentName.size() <= 150 &&
+             data.reason is string && data.reason.size() <= 200 &&
+             data.priority in ['Urgent', 'Moderate', 'Watchlist'] &&
+             data.status in ['Pending Review', 'Contacted', 'Resolved'];
+    }
+
+    function isValidWeeklyInsight(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.studentId is string && data.studentId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() <= 150 &&
+             data.status in ['generated', 'shared', 'downloaded'];
+    }
+
+    function isValidAttendanceRequest(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.studentId is string && data.studentId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() <= 150 &&
+             data.lectureNumber is number && data.lectureNumber >= 1 &&
+             data.reason is string && data.reason.size() <= 500 &&
+             data.status in ['Pending', 'Approved', 'Rejected'];
+    }
+
+    function isValidMarksheetOverride(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.studentId is string && data.studentId.size() <= 128 &&
+             data.courseId is string && data.courseId.size() <= 128;
+    }
+
+    // Courses collection
+    match /courses/{courseId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(courseId) && isValidCourse(incoming());
+      allow delete: if false;
+
+      // Students subcollection
+      match /students/{studentId} {
+        allow get, list: if true;
+        allow create, update: if isValidId(studentId) && isValidStudent(incoming());
+        allow delete: if false;
+      }
+
+      // Recommendations subcollection
+      match /recommendations/{recId} {
+        allow get, list: if true;
+        allow create, update: if isValidId(recId) && isValidRecommendation(incoming());
+        allow delete: if false;
+      }
+
+      // Polls subcollection
+      match /polls/{pollId} {
+        allow get, list: if true;
+        allow create, update: if isValidId(pollId) && isValidLivePoll(incoming());
+        allow delete: if false;
+      }
+    }
+
+    // Exit tickets collection (submitted by students, read by teacher)
+    match /exitTickets/{ticketId} {
+      allow get, list: if true;
+      allow create: if isValidId(ticketId) && isValidExitTicket(incoming());
+      allow update: if isValidId(ticketId) && isValidExitTicket(incoming());
+      allow delete: if false;
+    }
+
+    // Flagged student reviews (created and updated by teacher)
+    match /flaggedReviews/{reviewId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(reviewId) && isValidFlaggedReview(incoming());
+      allow delete: if false;
+    }
+
+    // Weekly summarized insight reports for students
+    match /weeklyInsights/{insightId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(insightId) && isValidWeeklyInsight(incoming());
+      allow delete: if false;
+    }
+
+    // Student attendance leave and excuse requests
+    match /attendanceRequests/{requestId} {
+      allow get, list: if true;
+      allow create: if isValidId(requestId) && isValidAttendanceRequest(incoming());
+      allow update: if isValidId(requestId) && isValidAttendanceRequest(incoming());
+      allow delete: if false;
+    }
+
+    // Real-time marksheet grade overrides and teacher remarks
+    match /marksheets/{marksheetId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(marksheetId) && isValidMarksheetOverride(incoming());
+      allow delete: if false;
+    }
+
+    // Authenticated user profiles
+    match /users/{userId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(userId);
+      allow delete: if false;
+    }
+
+    // Test connection document for app initialization check
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

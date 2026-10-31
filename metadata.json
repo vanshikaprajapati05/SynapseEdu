@@ -1,0 +1,6 @@
+{
+  "name": "SynapseEdu - AI Classroom Engagement & Learning Analytics",
+  "description": "AI-powered teacher dashboard delivering real-time classroom engagement analytics, at-risk student detection, topic difficulty analysis, and predictive learning interventions.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

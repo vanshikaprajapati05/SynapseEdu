@@ -1,0 +1,419 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "Represents an academic course with class-wide analytics and enrollment metadata",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique course identifier"
+        },
+        "code": {
+          "type": "string",
+          "description": "Course code e.g. CS 201"
+        },
+        "title": {
+          "type": "string",
+          "description": "Course display title"
+        },
+        "term": {
+          "type": "string",
+          "description": "Academic semester or term"
+        },
+        "institution": {
+          "type": "string",
+          "description": "Department or university name"
+        },
+        "enrolledCount": {
+          "type": "number",
+          "description": "Total registered students"
+        },
+        "activeToday": {
+          "type": "number",
+          "description": "Number of students active in today's session"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": ["id", "code", "title"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Individual student academic performance profile, risk assessment, and engagement metrics",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Student unique identifier"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Associated course ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full student name"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "Profile picture URL"
+        },
+        "email": {
+          "type": "string",
+          "description": "Student email address in format e.g. aravsharma89@gmail.com"
+        },
+        "riskScore": {
+          "type": "number",
+          "description": "Predictive risk score between 0 and 100"
+        },
+        "riskCategory": {
+          "type": "string",
+          "enum": ["High", "Moderate", "Low"],
+          "description": "Risk category level"
+        },
+        "engagementCategory": {
+          "type": "string",
+          "enum": ["High", "Medium", "Low"],
+          "description": "Engagement bracket"
+        },
+        "attendanceRate": {
+          "type": "number",
+          "description": "Attendance percentage"
+        },
+        "avgQuizScore": {
+          "type": "number",
+          "description": "Average quiz score percentage"
+        },
+        "predictedExamScore": {
+          "type": "number",
+          "description": "Predicted final exam percentage"
+        },
+        "attentionIndex": {
+          "type": "number",
+          "description": "Classroom attention score (0-100)"
+        },
+        "studentFeedback": {
+          "type": "string",
+          "description": "Most recent feedback quote or notes"
+        },
+        "interventionStatus": {
+          "type": "string",
+          "enum": ["Action Required", "Scheduled", "In Progress", "Resolved"],
+          "description": "Current intervention tracking state"
+        },
+        "assignedIntervention": {
+          "type": "string",
+          "description": "Assigned intervention plan title"
+        },
+        "lastActive": {
+          "type": "string",
+          "description": "Relative or formatted timestamp of last activity"
+        }
+      },
+      "required": ["id", "name", "email", "riskScore", "riskCategory"]
+    },
+    "Recommendation": {
+      "title": "Recommendation",
+      "description": "AI-generated pedagogical recommendation for instructors",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Recommendation unique identifier"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Course ID"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Critical", "High", "Medium"],
+          "description": "Urgency priority level"
+        },
+        "category": {
+          "type": "string",
+          "description": "Pedagogical domain category"
+        },
+        "title": {
+          "type": "string",
+          "description": "Actionable recommendation headline"
+        },
+        "description": {
+          "type": "string",
+          "description": "Rationale and data points supporting recommendation"
+        },
+        "targetGroup": {
+          "type": "string",
+          "description": "Target student segment"
+        },
+        "potentialImpact": {
+          "type": "string",
+          "description": "Quantified expected outcome"
+        },
+        "suggestedActionLabel": {
+          "type": "string",
+          "description": "Button label for rapid execution"
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["schedule_session", "draft_outreach", "generate_practice", "review_rubric"],
+          "description": "Action modal category"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "In Progress", "Completed"],
+          "description": "Execution progress state"
+        }
+      },
+      "required": ["id", "title", "priority", "status"]
+    },
+    "LivePoll": {
+      "title": "LivePoll",
+      "description": "In-class interactive poll launched by instructor via FAB",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Poll identifier"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Course ID"
+        },
+        "question": {
+          "type": "string",
+          "description": "Poll question text"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Associated curriculum topic"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Closed"],
+          "description": "Current poll state"
+        },
+        "totalVotes": {
+          "type": "number",
+          "description": "Total responses received"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of creation"
+        }
+      },
+      "required": ["id", "question", "status"]
+    },
+    "ExitTicket": {
+      "title": "ExitTicket",
+      "description": "Student exit ticket and real-time concept confusion report",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Exit ticket identifier"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Author student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student display name"
+        },
+        "studentEmail": {
+          "type": "string",
+          "description": "Student email address"
+        },
+        "topic": {
+          "type": "string",
+          "description": "Topic or concept addressed"
+        },
+        "sentiment": {
+          "type": "string",
+          "enum": ["confident", "neutral", "struggling"],
+          "description": "Student confidence state"
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed confusion or question text"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": ["id", "studentName", "sentiment", "message"]
+    },
+    "FlaggedStudentReview": {
+      "title": "FlaggedStudentReview",
+      "description": "Intervention review item created by instructor using FAB",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Flag record ID"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Referenced student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Referenced student name"
+        },
+        "studentEmail": {
+          "type": "string",
+          "description": "Referenced student email"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Primary concern reason"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Urgent", "Moderate", "Watchlist"],
+          "description": "Intervention priority"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Instructor notes"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Review", "Contacted", "Resolved"],
+          "description": "Review status"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["id", "studentName", "reason", "priority", "status"]
+    },
+    "WeeklyInsight": {
+      "title": "WeeklyInsight",
+      "description": "Weekly summarized diagnostic report and action plan for a student",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique report ID"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Referenced student ID"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student full name"
+        },
+        "studentEmail": {
+          "type": "string",
+          "description": "Student email"
+        },
+        "weekNumber": {
+          "type": "number",
+          "description": "Academic week number"
+        },
+        "performanceTrend": {
+          "type": "string",
+          "description": "Trajectory summary e.g. Improving, Declining, Critical"
+        },
+        "missedTopics": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Identified conceptual bottlenecks"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["generated", "shared", "downloaded"],
+          "description": "Insight report status"
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": ["id", "studentId", "studentName", "status"]
+    },
+    "AttendanceRequest": {
+      "title": "AttendanceRequest",
+      "description": "Student absence excuse or medical leave review request submitted in real time",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "lectureNumber": { "type": "number" },
+        "lectureTopic": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "submittedAt": { "type": "string" },
+        "reviewedAt": { "type": "string" }
+      },
+      "required": ["id", "studentId", "studentName", "lectureNumber", "reason", "status"]
+    },
+    "MarksheetOverride": {
+      "title": "MarksheetOverride",
+      "description": "Teacher custom grades, assessment score adjustments, or remarks for a student marksheet",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "quizScore": { "type": "number" },
+        "labScore": { "type": "number" },
+        "midtermScore": { "type": "number" },
+        "participationScore": { "type": "number" },
+        "projectScore": { "type": "number" },
+        "cumulativePercentage": { "type": "number" },
+        "finalGrade": { "type": "string" },
+        "remarks": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "studentId", "courseId"]
+    }
+  },
+  "firestore": {
+    "/courses/{courseId}": {
+      "schema": "Course",
+      "description": "Course root document"
+    },
+    "/courses/{courseId}/students/{studentId}": {
+      "schema": "Student",
+      "description": "Enrolled student records and performance stats"
+    },
+    "/courses/{courseId}/recommendations/{recId}": {
+      "schema": "Recommendation",
+      "description": "Pedagogical recommendations for the course"
+    },
+    "/courses/{courseId}/polls/{pollId}": {
+      "schema": "LivePoll",
+      "description": "Live in-class polls"
+    },
+    "/exitTickets/{ticketId}": {
+      "schema": "ExitTicket",
+      "description": "Student feedback and exit tickets"
+    },
+    "/flaggedReviews/{reviewId}": {
+      "schema": "FlaggedStudentReview",
+      "description": "Instructor flagged student reviews and intervention logs"
+    },
+    "/weeklyInsights/{insightId}": {
+      "schema": "WeeklyInsight",
+      "description": "Summarized student weekly insights and recommendations"
+    },
+    "/attendanceRequests/{requestId}": {
+      "schema": "AttendanceRequest",
+      "description": "Student attendance leave and excuse requests"
+    },
+    "/marksheets/{marksheetId}": {
+      "schema": "MarksheetOverride",
+      "description": "Real-time student marksheet grades and teacher remarks"
+    }
+  }
+}
