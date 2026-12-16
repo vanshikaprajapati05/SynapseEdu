@@ -2,7 +2,6 @@
 
 ## About the Project
 SynapseEdu is an AI-powered educational platform designed to improve classroom engagement and support data-driven learning.
-
 It provides separate Teacher and Student portals, classroom engagement monitoring, predictive learning analytics, and an AI-powered learning assistant.
 
 ## Key Features
